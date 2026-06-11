@@ -29,7 +29,7 @@ export default function TodoPage() {
       {
         id: crypto.randomUUID(),
         text,
-        completed: false,
+        completed: 'incomplete',
         createdAt: Date.now(),
       },
       ...prev,
@@ -41,7 +41,7 @@ export default function TodoPage() {
   const toggleTodo = useCallback((id: string) => {
     setTodos((prev) =>
       prev.map((todo) =>
-        todo.id === id ? { ...todo, completed: !todo.completed } : todo
+        todo.id === id ? { ...todo, completed: todo.completed === 'complete' ? 'incomplete' : 'complete' } : todo
       )
     );
   }, []);
@@ -51,17 +51,17 @@ export default function TodoPage() {
   }, []);
 
   const clearCompleted = useCallback(() => {
-    setTodos((prev) => prev.filter((todo) => !todo.completed));
+    setTodos((prev) => prev.filter((todo) => todo.completed === 'incomplete'));
   }, []);
 
   const filteredTodos = todos.filter((todo) => {
-    if (filter === 'active') return !todo.completed;
-    if (filter === 'completed') return todo.completed;
+    if (filter === 'active') return todo.completed === 'incomplete';
+    if (filter === 'completed') return todo.completed === 'complete';
     return true;
   });
 
-  const activeCount = todos.filter((t) => !t.completed).length;
-  const completedCount = todos.filter((t) => t.completed).length;
+  const activeCount = todos.filter((t) => t.completed === 'incomplete').length;
+  const completedCount = todos.filter((t) => t.completed === 'complete').length;
 
   const filters: { key: TodoFilter; label: string }[] = [
     { key: 'all', label: TODO_APP.ALL },
@@ -180,15 +180,15 @@ export default function TodoPage() {
                     <Card className="group transition-colors hover:border-primary/30">
                       <CardContent className="flex items-center gap-3 py-3">
                         <Checkbox
-                          checked={todo.completed}
+                          checked={todo.completed === 'complete'}
                           onCheckedChange={() => toggleTodo(todo.id)}
-                          aria-label={`Mark "${todo.text}" as ${todo.completed ? 'incomplete' : 'complete'}`}
+                          aria-label={`Mark "${todo.text}" as ${todo.completed === 'complete' ? 'incomplete' : 'complete'}`}
                           className="cursor-pointer shrink-0"
                         />
                         <span
                           className={cn(
                             'flex-1 min-w-0 text-sm transition-colors',
-                            todo.completed
+                            todo.completed === 'complete'
                               ? 'text-muted-foreground line-through'
                               : 'text-foreground'
                           )}
